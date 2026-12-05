@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Overwatched settings</title>
+    <link rel="stylesheet" href="../shared/ui.css" />
+  </head>
+  <body class="options">
+    <main>
+      <h1>Overwatched</h1>
+      <p class="lede">
+        Nothing gets blocked. Once you pass your own limits, a timer shows up over YouTube so you can see how long
+        you've been watching today.
+      </p>
+
+      <form id="form">
+        <fieldset>
+          <legend>Limits</legend>
+          <label>
+            <span>Daily watch time limit</span>
+            <span class="input"><input type="number" name="dailyLimitMin" min="0" max="1440" step="5" /> minutes</span>
+            <small>The overlay stays hidden until you've watched more than this today.</small>
+          </label>
+          <label>
+            <span>Daily Shorts limit</span>
+            <span class="input"><input type="number" name="shortsLimit" min="0" max="10000" step="1" /> Shorts</span>
+            <small>The Shorts counter shows up once you scroll past this many.</small>
+          </label>
+          <label>
+            <span>New day starts at</span>
+            <span class="input"><select name="resetHour"></select></span>
+            <small>Watching at 1 AM still counts toward the day before.</small>
+          </label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Overlay</legend>
+          <label>
+            <span>Position</span>
+            <span class="input">
+              <select name="position">
+                <option value="top-right">Top right</option>
+                <option value="top-left">Top left</option>
+                <option value="bottom-right">Bottom right</option>
+                <option value="bottom-left">Bottom left</option>
+              </select>
+            </span>
+          </label>
+          <label>
+            <span>Turn orange at</span>
+            <span class="input"><input type="number" name="orangeAt" min="1" max="20" step="0.5" /> × your limit</span>
+          </label>
+          <label>
+            <span>Turn red (and pulse) at</span>
+            <span class="input"><input type="number" name="redAt" min="1" max="20" step="0.5" /> × your limit</span>
+          </label>
+          <label>
+            <span>Grow up to</span>
+            <span class="input">
+              <select name="maxGrow">
+                <option value="1">Don't grow</option>
+                <option value="1.5">1.5× size</option>
+                <option value="2">2× size</option>
+                <option value="2.5">2.5× size</option>
+                <option value="3">3× size</option>
+              </select>
+            </span>
+            <small>The overlay gets bigger the further past your limit you go: 1.5× size at 2× your limit, 2× size at 3×, and so on.</small>
+          </label>
+          <label>
+            <span>Distances in</span>
+            <span class="input">
+              <select name="units">
+                <option value="imperial">Miles</option>
+                <option value="metric">Kilometers</option>
+              </select>
+            </span>
+          </label>
+          <label class="check">
+            <input type="checkbox" name="showFacts" />
+            <span>Show "you could have…" facts (hidden in fullscreen)</span>
+          </label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Counting</legend>
+          <label class="check">
+            <input type="checkbox" name="visibleOnly" />
+            <span>Only count time when the YouTube tab is visible</span>
+          </label>
+          <small class="block">Leave this off if you want background listening (podcasts, music) to count too.</small>
+        </fieldset>
+      </form>
+      <p class="saved" id="saved" aria-live="polite"></p>
+
+      <fieldset>
+        <legend>Your data</legend>
+        <p>
+          Everything stays in this browser. Overwatched makes no network requests, has no account and no analytics. It
+          stores only daily totals, never video titles or URLs.
+        </p>
+        <div class="buttons">
+          <button type="button" id="export">Export data (JSON)</button>
+          <button type="button" id="wipe" class="danger">Delete all watch history</button>
+        </div>
+      </fieldset>
+    </main>
+    <script type="module" src="./options.ts"></script>
+  </body>
+</html>

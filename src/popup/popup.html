@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Overwatched</title>
+    <link rel="stylesheet" href="../shared/ui.css" />
+  </head>
+  <body class="popup">
+    <header>
+      <h1>Overwatched</h1>
+      <a id="open-options" href="#" title="Settings">Settings</a>
+    </header>
+
+    <section class="today">
+      <div class="label">Watched today</div>
+      <div class="big" id="today-time">0m</div>
+      <div class="bar"><div class="fill" id="today-fill"></div></div>
+      <div class="hint" id="today-hint"></div>
+    </section>
+
+    <section class="row">
+      <div>
+        <div class="label">Shorts today</div>
+        <div class="mid" id="shorts-count">0</div>
+      </div>
+      <div class="hint right" id="shorts-hint"></div>
+    </section>
+
+    <section>
+      <div class="label">Last 7 days</div>
+      <svg id="chart" viewBox="0 0 280 110" role="img" aria-label="Watch time over the last 7 days"></svg>
+    </section>
+
+    <footer id="reset-note"></footer>
+    <script type="module" src="./popup.ts"></script>
+  </body>
+</html>
