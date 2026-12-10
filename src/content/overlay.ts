@@ -101,7 +101,8 @@ export class Overlay {
   private dismissedUntil = 0;
   private factSeed = Math.floor(Math.random() * 1000);
 
-  constructor() {
+  /** `onDismiss` runs when the user clicks ×. */
+  constructor(onDismiss?: () => void) {
     this.host.id = 'overwatched-overlay';
     this.root.innerHTML = `<style>${CSS}</style>${HTML}`;
     this.stack = this.root.querySelector('.stack')!;
@@ -111,6 +112,7 @@ export class Overlay {
       btn.addEventListener('click', () => {
         this.dismissedUntil = Date.now() + DISMISS_MS;
         this.hide();
+        onDismiss?.();
       });
     }
     // YouTube fullscreens the player element, which hides everything outside it, so move in and out with it.

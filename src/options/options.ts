@@ -1,4 +1,5 @@
-import { DEFAULT_SETTINGS, getSettings, saveSettings, type Settings } from '../shared/storage.ts';
+import { Overlay } from '../content/overlay.ts';
+import { DEFAULT_SETTINGS, EMPTY_DAY, getSettings, saveSettings, type Settings } from '../shared/storage.ts';
 import { formatHour } from '../shared/time.ts';
 
 const form = document.getElementById('form') as HTMLFormElement;
@@ -40,11 +41,44 @@ function read(): Partial<Settings> {
 let savedTimer: number | undefined;
 form.addEventListener('change', async () => {
   fill(await saveSettings(read()));
+  renderPreview();
   saved.textContent = 'Saved';
   clearTimeout(savedTimer);
   savedTimer = window.setTimeout(() => (saved.textContent = ''), 1500);
 });
 form.addEventListener('submit', (e) => e.preventDefault());
+
+// Preview: the real overlay, fed made-up watch time, so it looks exactly like it does on YouTube.
+const previewButton = document.getElementById('preview') as HTMLButtonElement;
+const previewRow = document.getElementById('preview-row')!;
+const previewRatio = document.getElementById('preview-ratio') as HTMLInputElement;
+let preview: Overlay | null = null;
+
+function togglePreview() {
+  if (preview) {
+    preview.destroy();
+    preview = null;
+  } else {
+    preview = new Overlay(togglePreview);
+  }
+  previewRow.hidden = !preview;
+  previewButton.textContent = preview ? 'Stop preview' : 'Preview';
+  previewButton.setAttribute('aria-pressed', String(!!preview));
+  renderPreview();
+}
+
+async function renderPreview() {
+  const ratio = Number(previewRatio.value);
+  document.getElementById('preview-label')!.textContent = `${ratio}× your limit`;
+  const settings = await getSettings();
+  // With a limit of 0 there's nothing to multiply, so pretend to be going past 30 minutes.
+  const watchMs = (settings.dailyLimitMin || 30) * 60_000 * ratio;
+  preview?.update({ day: { ...EMPTY_DAY, watchMs }, settings, onWatchPage: true, onShortsPage: false });
+}
+
+previewButton.addEventListener('click', togglePreview);
+previewRatio.addEventListener('input', renderPreview);
+previewRatio.addEventListener('change', (e) => e.stopPropagation()); // not a setting, so don't trigger a save
 
 document.getElementById('export')!.addEventListener('click', async () => {
   const data = await chrome.storage.local.get(['settings', 'days']);

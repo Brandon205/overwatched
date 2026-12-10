@@ -57,6 +57,9 @@ fieldset { border: 1px solid var(--line); border-radius: 10px; padding: 8px 16px
 legend { font-weight: 700; padding: 0 6px; }
 .options label { display: grid; grid-template-columns: 200px 1fr; gap: 2px 12px; align-items: center; padding: 8px 0; }
 .options label small { grid-column: 2; color: var(--muted); font-size: 12px; }
+.options label[hidden] { display: none; }
+.options label .input { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.options label .input button { padding: 5px 10px; }
 .options label.check { display: flex; gap: 10px; }
 small.block { display: block; color: var(--muted); font-size: 12px; margin-left: 26px; }
 input[type='number'] { width: 90px; }

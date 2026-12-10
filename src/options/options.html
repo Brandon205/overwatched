@@ -48,7 +48,17 @@
                 <option value="bottom-center">Bottom center</option>
                 <option value="bottom-right">Bottom right</option>
               </select>
+              <button type="button" id="preview" aria-pressed="false">Preview</button>
             </span>
+            <small>Preview shows the overlay on this page, right where it would sit over YouTube.</small>
+          </label>
+          <label id="preview-row" hidden>
+            <span>Preview at</span>
+            <span class="input">
+              <input type="range" id="preview-ratio" min="1.25" max="5" step="0.25" value="2" />
+              <output id="preview-label" for="preview-ratio"></output>
+            </span>
+            <small>Drag to see how it changes the further past your limit you go. This isn't saved.</small>
           </label>
           <label>
             <span>Turn orange at</span>
