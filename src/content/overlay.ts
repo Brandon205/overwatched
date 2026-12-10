@@ -19,11 +19,15 @@ const CSS = `
     pointer-events: none;
     font: 14px/1.35 Roboto, "Segoe UI", system-ui, sans-serif; color: #fff;
   }
-  .stack.top-right    { top: 72px; right: 16px; }
-  .stack.top-left     { top: 72px; left: 16px; }
-  .stack.bottom-right { bottom: 16px; right: 16px; }
-  .stack.bottom-left  { bottom: 16px; left: 16px; }
-  .stack.fullscreen.top-right, .stack.fullscreen.top-left { top: 16px; }
+  /* Positions are "<top|middle|bottom>-<left|center|right>". The stack spans the full width or height
+     on a centered axis, which is safe because it ignores clicks itself; only the cards take them. */
+  .stack[class*="top-"]    { top: 72px; }
+  .stack[class*="middle-"] { top: 0; bottom: 0; justify-content: center; }
+  .stack[class*="bottom-"] { bottom: 16px; }
+  .stack[class*="-left"]   { left: 16px; align-items: flex-start; }
+  .stack[class*="-center"] { left: 0; right: 0; align-items: center; }
+  .stack[class*="-right"]  { right: 16px; align-items: flex-end; }
+  .stack.fullscreen[class*="top-"] { top: 16px; }
 
   .card {
     position: relative; pointer-events: auto; padding: 10px 32px 10px 12px; border-radius: 10px;

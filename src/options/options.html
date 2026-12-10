@@ -10,7 +10,7 @@
       <h1>Overwatched</h1>
       <p class="lede">
         Nothing gets blocked. Once you pass your own limits, a timer shows up over YouTube so you can see how long
-        you've been watching today.
+        you've been watching today. If YouTube was already open when you installed this, refresh those tabs once.
       </p>
 
       <form id="form">
@@ -39,10 +39,14 @@
             <span>Position</span>
             <span class="input">
               <select name="position">
-                <option value="top-right">Top right</option>
                 <option value="top-left">Top left</option>
-                <option value="bottom-right">Bottom right</option>
+                <option value="top-center">Top center</option>
+                <option value="top-right">Top right</option>
+                <option value="middle-left">Middle left</option>
+                <option value="middle-right">Middle right</option>
                 <option value="bottom-left">Bottom left</option>
+                <option value="bottom-center">Bottom center</option>
+                <option value="bottom-right">Bottom right</option>
               </select>
             </span>
           </label>
@@ -97,7 +101,8 @@
         <legend>Your data</legend>
         <p>
           Everything stays in this browser. Overwatched makes no network requests, has no account and no analytics. It
-          stores only daily totals, never video titles or URLs.
+          stores your settings, daily totals, and the IDs of Shorts from the last day you watched any, so a re-watched
+          Short isn't counted twice. Regular videos are never recorded.
         </p>
         <div class="buttons">
           <button type="button" id="export">Export data (JSON)</button>

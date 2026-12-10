@@ -4,16 +4,19 @@ A Chrome extension that doesn't block YouTube. It makes your watch time visible 
 
 ## Privacy
 - Permissions: `storage`, plus a content script on `www.youtube.com`.
-- All data is kept in `chrome.storage.local`: daily totals and the Shorts IDs seen today, used only to avoid counting a Short twice.
-- The extension stores no video titles or URLs, makes no network requests and has no analytics.
+- All data is kept in `chrome.storage.local`: your settings, daily totals (last 60 days) and the Shorts IDs from the last day you watched any, used only to avoid counting a Short twice.
+- Regular videos are never recorded. The extension makes no network requests and has no analytics.
 
 YouTube doesn't expose its "Time watched" stat to extensions, so Overwatched measures playback itself. It only counts YouTube watched in this Chrome profile.
+
+See [PRIVACY.md](PRIVACY.md) for the full policy.
 
 ## Develop
 ```sh
 npm install
 npm run build      # typecheck + build into dist/
 npm test           # unit tests for time/fact helpers
+npm run package    # test + build + zip for the Chrome Web Store
 npm run icons      # regenerate public/icons/*.png
 ```
 Load it in Chrome: `chrome://extensions` → enable Developer mode → **Load unpacked** → choose `dist/`.

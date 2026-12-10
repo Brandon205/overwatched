@@ -4,6 +4,12 @@ import { dayKey, formatDuration, formatHour, recentDayKeys } from '../shared/tim
 const $ = <T extends Element = HTMLElement>(id: string) => document.getElementById(id) as unknown as T;
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
+/** With a limit of 0, any watching at all is over it. */
+function ratioOf(ms: number, limitMs: number): number {
+  if (limitMs > 0) return ms / limitMs;
+  return ms > 0 ? Infinity : 0;
+}
+
 function stageColor(ratio: number, s: Settings): string {
   if (ratio <= 1) return 'var(--ok)';
   if (ratio < s.orangeAt) return 'var(--s1)';
@@ -13,7 +19,7 @@ function stageColor(ratio: number, s: Settings): string {
 
 function renderToday(day: DayStats, s: Settings) {
   const limitMs = s.dailyLimitMin * 60_000;
-  const ratio = limitMs > 0 ? day.watchMs / limitMs : 0;
+  const ratio = ratioOf(day.watchMs, limitMs);
   const color = stageColor(ratio, s);
 
   $('today-time').textContent = formatDuration(day.watchMs);
@@ -59,7 +65,7 @@ function renderChart(days: Record<string, DayStats>, s: Settings) {
     const ms = values[i];
     const x = i * (barW + gap);
     const h = Math.max((ms / max) * plotH, ms > 0 ? 2 : 0);
-    const ratio = limitMs > 0 ? ms / limitMs : 0;
+    const ratio = ratioOf(ms, limitMs);
     const bar = el('rect', { x, y: top + plotH - h, width: barW, height: h, rx: 3, fill: stageColor(ratio, s) });
     const tip = document.createElementNS(SVG_NS, 'title');
     tip.textContent = `${key}: ${formatDuration(ms)}`;

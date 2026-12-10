@@ -60,6 +60,11 @@ function pruned(days: Record<string, DayStats>): Record<string, DayStats> {
   return Object.fromEntries(keys.slice(-HISTORY_DAYS).map((k) => [k, days[k]]));
 }
 
+// Nothing shows on YouTube until a limit is passed, so open settings once to explain that and let people pick limits.
+chrome.runtime.onInstalled.addListener(({ reason }) => {
+  if (reason === 'install') chrome.runtime.openOptionsPage();
+});
+
 // v0.2 lowered the color thresholds from 2x/3x to 1.5x/2x. Saved settings override defaults,
 // so move anyone still on the old defaults to the new ones (custom values are left alone).
 chrome.runtime.onInstalled.addListener(async ({ reason }) => {

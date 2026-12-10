@@ -1,6 +1,9 @@
 // Everything Overwatched stores lives in chrome.storage.local. Nothing leaves the browser.
 
-export type Corner = 'top-right' | 'top-left' | 'bottom-right' | 'bottom-left';
+export type Position =
+  | 'top-left' | 'top-center' | 'top-right'
+  | 'middle-left' | 'middle-right'
+  | 'bottom-left' | 'bottom-center' | 'bottom-right';
 export type Units = 'imperial' | 'metric';
 
 /** Miles for US/Liberia/Myanmar browsers, kilometers everywhere else. */
@@ -15,7 +18,7 @@ export interface Settings {
   resetHour: number;
   /** Only count playback while the YouTube tab is visible. */
   visibleOnly: boolean;
-  position: Corner;
+  position: Position;
   /** Overlay turns orange at this multiple of the limit... */
   orangeAt: number;
   /** ...and red (pulsing) at this multiple. */

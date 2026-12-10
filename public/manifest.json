@@ -4,6 +4,7 @@
   "short_name": "Overwatched",
   "version": "0.3.0",
   "description": "No blocking. Once you pass your own daily limit, a timer appears over YouTube showing how long you've watched today.",
+  "minimum_chrome_version": "128",
   "permissions": ["storage"],
   "background": { "service_worker": "background.js", "type": "module" },
   "content_scripts": [

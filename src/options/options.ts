@@ -18,7 +18,8 @@ function fill(s: Settings) {
 
 function read(): Partial<Settings> {
   const num = (k: keyof Settings, min: number, fallback: number) => {
-    const n = Number(field(k).value);
+    const raw = field(k).value;
+    const n = raw === '' ? NaN : Number(raw); // Number('') is 0, which would turn a cleared box into a 0 limit
     return Number.isFinite(n) && n >= min ? n : fallback;
   };
   const orangeAt = num('orangeAt', 1, DEFAULT_SETTINGS.orangeAt);

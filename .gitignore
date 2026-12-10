@@ -1,3 +1,6 @@
 node_modules/
 dist/
 *.zip
+
+# Chrome Web Store listing text and images: local only
+store/
