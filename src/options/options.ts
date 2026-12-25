@@ -32,7 +32,8 @@ function read(): Partial<Settings> {
     orangeAt,
     redAt: Math.max(orangeAt, num('redAt', 1, DEFAULT_SETTINGS.redAt)),
     showFacts: (field('showFacts') as HTMLInputElement).checked,
-    maxGrow: num('maxGrow', 1, DEFAULT_SETTINGS.maxGrow),
+    maxSizePct: Math.min(100, num('maxSizePct', 15, DEFAULT_SETTINGS.maxSizePct)),
+    audioCrackle: (field('audioCrackle') as HTMLInputElement).checked,
     units: field('units').value as Settings['units'],
     visibleOnly: (field('visibleOnly') as HTMLInputElement).checked,
   };

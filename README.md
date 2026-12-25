@@ -1,6 +1,6 @@
 # Overwatched – Watch Time Tracker for YouTube
 
-A Chrome extension that doesn't block YouTube. It makes your watch time visible instead. Once you pass the daily limit you set, a timer appears over YouTube (fullscreen too) showing how long you've watched today. It changes color the further past the limit you go. Outside fullscreen it also rotates "you could have…" facts. A separate counter appears once you scroll past your daily Shorts limit.
+A Chrome extension that doesn't block YouTube. It makes your watch time visible instead. Once you pass the daily limit you set, a timer appears over YouTube (fullscreen too) showing how long you've watched today. It grows and changes color the further past the limit you go, and the Dismiss button starts talking back. Outside fullscreen it also rotates "you could have…" facts and passive-aggressive messages. Optionally, the audio starts to crackle once you're in the red. A separate counter appears once you scroll past your daily Shorts limit.
 
 ## Privacy
 - Permissions: `storage`, plus a content script on `www.youtube.com`.

@@ -1,6 +1,8 @@
 // Content script on youtube.com: watches for playback, sends heartbeats, drives the overlay.
 
 import type { Message, TodayResponse } from '../shared/messages.ts';
+import { crackleLevel } from '../shared/storage.ts';
+import { Crackle } from './audio.ts';
 import { Overlay } from './overlay.ts';
 import { currentShortId } from './shorts.ts';
 import { findPlayingVideo, isWatchPage } from './tracker.ts';
@@ -10,6 +12,7 @@ const TICK_MS = 1_000;
 const IDLE_REFRESH_MS = 10_000;
 
 const overlay = new Overlay();
+const crackle = new Crackle();
 let latest: TodayResponse | null = null;
 let lastTickAt = Date.now();
 let lastRefreshAt = 0;
@@ -23,6 +26,7 @@ async function send(msg: Message): Promise<TodayResponse | null> {
     if (!chrome.runtime?.id || String(err).includes('Extension context invalidated')) {
       clearInterval(timer);
       overlay.destroy();
+      crackle.stop();
     }
     return null;
   }
@@ -51,6 +55,10 @@ async function tick() {
       onWatchPage: isWatchPage(),
       onShortsPage: currentShortId() !== null,
     });
+    const { day, settings } = latest;
+    const limitMs = settings.dailyLimitMin * 60_000;
+    const ratio = day.watchMs > limitMs ? (limitMs > 0 ? day.watchMs / limitMs : Infinity) : 0;
+    crackle.update(playing, crackleLevel(ratio, settings));
   } else {
     overlay.hide();
   }

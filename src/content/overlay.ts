@@ -1,16 +1,17 @@
 // The on-page overlay. It's rendered in a closed Shadow DOM so YouTube's styles can't touch it.
 // It stays hidden until a limit is passed.
 
-import { growScale, type DayStats, type Settings } from '../shared/storage.ts';
-import { factsFor, shortsLine } from '../shared/facts.ts';
+import { growScale, pulseSeconds, type DayStats, type Settings } from '../shared/storage.ts';
+import { dismissLabel, messageFor, shortsLine } from '../shared/facts.ts';
 import { formatDuration } from '../shared/time.ts';
 
 const FACT_ROTATE_MS = 60_000;
-/** Clicking × only buys this much peace. */
+/** Clicking Dismiss only buys this much peace. */
 const DISMISS_MS = 5 * 60_000;
-const CARD_MAX_WIDTH = 320;
-/** Never let a grown card cover more than this share of the screen width / height. */
-const MAX_SCREEN_SHARE = 0.6;
+const CARD_WIDTH = 320;
+/** Space kept clear around grown cards, so the Dismiss button never ends up off screen. */
+const MARGIN_X = 32;
+const MARGIN_Y = 96;
 
 const CSS = `
   :host { all: initial; }
@@ -30,8 +31,8 @@ const CSS = `
   .stack.fullscreen[class*="top-"] { top: 16px; }
 
   .card {
-    position: relative; pointer-events: auto; padding: 10px 32px 10px 12px; border-radius: 10px;
-    box-sizing: border-box; max-width: ${CARD_MAX_WIDTH}px;
+    pointer-events: auto; padding: 10px 12px; border-radius: 10px;
+    box-sizing: border-box; width: ${CARD_WIDTH}px;
     transition: zoom 0.6s ease;
     background: rgba(15, 15, 15, 0.88); border-left: 4px solid var(--c);
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45); backdrop-filter: blur(6px);
@@ -48,7 +49,7 @@ const CSS = `
     0%, 100% { opacity: 1; }
     50%      { opacity: 0.45; }
   }
-  .s3 { --c: #ef4444; animation: pulse 2.4s ease-in-out infinite; }
+  .s3 { --c: #ef4444; animation: pulse var(--pulse, 2.4s) ease-in-out infinite; }
   @keyframes pulse {
     0%, 100% { box-shadow: 0 4px 16px rgba(0,0,0,.45), 0 0 0 0 rgba(239,68,68,0); }
     50%      { box-shadow: 0 4px 16px rgba(0,0,0,.45), 0 0 0 6px rgba(239,68,68,.35); }
@@ -58,28 +59,29 @@ const CSS = `
   .big { font-size: 20px; font-weight: 700; color: var(--c); font-variant-numeric: tabular-nums; }
   .big small { font-size: 13px; font-weight: 500; color: #ddd; margin-left: 6px; }
   .sub { color: #bbb; font-size: 12px; margin-top: 2px; }
-  .fact { margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,.12); color: #eee; }
+  .fact { min-height: 2.7em; box-sizing: content-box; margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,.12); color: #eee; }
   .fact:empty, .fullscreen .fact { display: none; }
 
-  .close {
-    position: absolute; top: 6px; right: 6px; width: 22px; height: 22px; border: 0; border-radius: 50%;
-    background: transparent; color: #999; font-size: 16px; line-height: 22px; cursor: pointer; padding: 0;
+  .dismiss {
+    display: block; width: 100%; margin-top: 8px; padding: 6px 8px; border-radius: 6px; cursor: pointer;
+    border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.06); color: #ddd;
+    font: inherit; font-size: 12px;
   }
-  .close:hover { background: rgba(255,255,255,.12); color: #fff; }
+  .dismiss:hover { background: rgba(255,255,255,.16); color: #fff; }
 `;
 
 const HTML = `
   <div class="stack">
     <div class="card watch" hidden>
-      <button class="close" title="Hide for 5 minutes" aria-label="Hide for 5 minutes">×</button>
       <div class="big"><span class="time"></span><small>watched today</small></div>
       <div class="sub"></div>
       <div class="fact"></div>
+      <button class="dismiss" type="button" title="Hide for 5 minutes">Dismiss</button>
     </div>
     <div class="card shorts" hidden>
-      <button class="close" title="Hide for 5 minutes" aria-label="Hide for 5 minutes">×</button>
       <div class="big"><span class="count"></span><small>today</small></div>
       <div class="sub"></div>
+      <button class="dismiss" type="button" title="Hide for 5 minutes">Dismiss</button>
     </div>
   </div>
 `;
@@ -97,20 +99,23 @@ export class Overlay {
   private stack: HTMLElement;
   private watchCard: HTMLElement;
   private shortsCard: HTMLElement;
-  /** After the user clicks ×, the overlay stays hidden until this time. */
+  /** After the user clicks Dismiss, the overlay stays hidden until this time. */
   private dismissedUntil = 0;
   private factSeed = Math.floor(Math.random() * 1000);
+  /** Advances on each dismissal, so the button says something new next time. */
+  private dismissSeed = Math.floor(Math.random() * 1000);
 
-  /** `onDismiss` runs when the user clicks ×. */
+  /** `onDismiss` runs when the user clicks Dismiss. */
   constructor(onDismiss?: () => void) {
     this.host.id = 'overwatched-overlay';
     this.root.innerHTML = `<style>${CSS}</style>${HTML}`;
     this.stack = this.root.querySelector('.stack')!;
     this.watchCard = this.root.querySelector('.watch')!;
     this.shortsCard = this.root.querySelector('.shorts')!;
-    for (const btn of this.root.querySelectorAll('.close')) {
+    for (const btn of this.root.querySelectorAll('.dismiss')) {
       btn.addEventListener('click', () => {
         this.dismissedUntil = Date.now() + DISMISS_MS;
+        this.dismissSeed++;
         this.hide();
         onDismiss?.();
       });
@@ -137,14 +142,16 @@ export class Overlay {
     this.watchCard.hidden = dismissed || !onWatchPage || !overTime;
     if (!this.watchCard.hidden) {
       const ratio = limitMs > 0 ? day.watchMs / limitMs : Infinity;
-      this.setStage(this.watchCard, ratio, settings);
       this.text(this.watchCard, '.time', formatDuration(day.watchMs));
       this.text(
         this.watchCard,
         '.sub',
         `${formatDuration(day.watchMs - limitMs)} over your ${formatDuration(limitMs)} limit`,
       );
-      this.text(this.watchCard, '.fact', settings.showFacts ? this.pickFact(day.watchMs / 60_000, settings) : '');
+      const slot = Math.floor(Date.now() / FACT_ROTATE_MS) + this.factSeed;
+      const message = settings.showFacts ? messageFor(day.watchMs / 60_000, ratio, settings.units, slot) : '';
+      this.text(this.watchCard, '.fact', message);
+      this.setStage(this.watchCard, ratio, settings);
     }
 
     // Shorts card: only on Shorts pages, after the Shorts limit is passed.
@@ -152,9 +159,9 @@ export class Overlay {
     this.shortsCard.hidden = dismissed || !onShortsPage || !overShorts;
     if (!this.shortsCard.hidden) {
       const ratio = settings.shortsLimit > 0 ? day.shortsCount / settings.shortsLimit : Infinity;
-      this.setStage(this.shortsCard, ratio, settings);
       this.text(this.shortsCard, '.count', `Short #${day.shortsCount}`);
       this.text(this.shortsCard, '.sub', shortsLine(day.shortsCount, settings.shortsLimit, day.shortsMs));
+      this.setStage(this.shortsCard, ratio, settings);
     }
   }
 
@@ -167,13 +174,17 @@ export class Overlay {
   }
 
   private setStage(card: HTMLElement, ratio: number, s: Settings) {
-    // Grow with how far past the limit you are, but keep it from swallowing the whole screen.
-    const cardHeight = card.getBoundingClientRect().height / (Number(card.style.zoom) || 1) || 120;
-    const fit = Math.min(
-      (innerWidth * MAX_SCREEN_SHARE) / CARD_MAX_WIDTH,
-      (innerHeight * MAX_SCREEN_SHARE) / cardHeight,
+    this.text(card, '.dismiss', dismissLabel(ratio, this.dismissSeed + (card === this.shortsCard ? 1 : 0)));
+    card.style.setProperty('--pulse', `${pulseSeconds(ratio, s.redAt)}s`);
+
+    // Grow with how far past the limit you are, but always fit on screen (both cards, if both show).
+    const cardHeight = card.getBoundingClientRect().height / (Number(card.style.zoom) || 1) || 180;
+    const cards = [this.watchCard, this.shortsCard].filter((c) => !c.hidden).length || 1;
+    const maxScale = Math.min(
+      Math.min((innerWidth * s.maxSizePct) / 100, innerWidth - MARGIN_X) / CARD_WIDTH,
+      (innerHeight - MARGIN_Y) / (cards * cardHeight),
     );
-    const zoom = Math.max(1, Math.min(growScale(ratio, s.maxGrow), fit)).toFixed(2);
+    const zoom = growScale(ratio, maxScale).toFixed(2);
     if (card.style.zoom !== zoom) card.style.zoom = zoom;
 
     const stage = ratio >= s.redAt ? 's3' : ratio >= s.orangeAt ? 's2' : 's1';
@@ -181,13 +192,6 @@ export class Overlay {
       card.classList.remove('s1', 's2', 's3');
       card.classList.add(stage);
     }
-  }
-
-  private pickFact(minutes: number, settings: Settings): string {
-    const facts = factsFor(minutes, settings.units);
-    if (facts.length === 0) return '';
-    const slot = Math.floor(Date.now() / FACT_ROTATE_MS) + this.factSeed;
-    return facts[slot % facts.length];
   }
 
   private text(card: HTMLElement, selector: string, value: string) {

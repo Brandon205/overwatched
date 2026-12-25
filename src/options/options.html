@@ -55,31 +55,23 @@
           <label id="preview-row" hidden>
             <span>Preview at</span>
             <span class="input">
-              <input type="range" id="preview-ratio" min="1.25" max="5" step="0.25" value="2" />
+              <input type="range" id="preview-ratio" min="1" max="5" step="0.25" value="2" />
               <output id="preview-label" for="preview-ratio"></output>
             </span>
             <small>Drag to see how it changes the further past your limit you go. This isn't saved.</small>
           </label>
           <label>
             <span>Turn orange at</span>
-            <span class="input"><input type="number" name="orangeAt" min="1" max="20" step="0.5" /> × your limit</span>
+            <span class="input"><input type="number" name="orangeAt" min="1" max="20" step="0.25" /> × your limit</span>
           </label>
           <label>
             <span>Turn red (and pulse) at</span>
-            <span class="input"><input type="number" name="redAt" min="1" max="20" step="0.5" /> × your limit</span>
+            <span class="input"><input type="number" name="redAt" min="1" max="20" step="0.25" /> × your limit</span>
           </label>
           <label>
             <span>Grow up to</span>
-            <span class="input">
-              <select name="maxGrow">
-                <option value="1">Don't grow</option>
-                <option value="1.5">1.5× size</option>
-                <option value="2">2× size</option>
-                <option value="2.5">2.5× size</option>
-                <option value="3">3× size</option>
-              </select>
-            </span>
-            <small>The overlay gets bigger the further past your limit you go: 1.5× size at 2× your limit, 2× size at 3×, and so on.</small>
+            <span class="input"><input type="number" name="maxSizePct" min="15" max="100" step="5" /> % of the screen width</span>
+            <small>The overlay grows the further past your limit you go, and is at full size by 3× your limit. It always stays small enough to fit on screen. 15% is about normal size.</small>
           </label>
           <label>
             <span>Distances in</span>
@@ -92,8 +84,17 @@
           </label>
           <label class="check">
             <input type="checkbox" name="showFacts" />
-            <span>Show "you could have…" facts (hidden in fullscreen)</span>
+            <span>Show messages under the timer: "you could have…" facts and, later on, nagging (hidden in fullscreen)</span>
           </label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Sound</legend>
+          <label class="check">
+            <input type="checkbox" name="audioCrackle" />
+            <span>Make YouTube's audio crackle and muffle once the overlay turns red</span>
+          </label>
+          <small class="block">It gets worse the longer you keep watching, and dismissing the overlay doesn't stop it. Turning this off does.</small>
         </fieldset>
 
         <fieldset>

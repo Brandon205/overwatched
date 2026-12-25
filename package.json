@@ -1,6 +1,6 @@
 {
   "name": "overwatched",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "description": "Watch time awareness for YouTube. Shows how long you've watched today once you pass your own limit.",
   "type": "module",

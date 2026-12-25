@@ -1,6 +1,6 @@
 # Overwatched privacy policy
 
-Last updated: December 10, 2026
+Last updated: December 24, 2026
 
 Overwatched shows you how long you've watched YouTube today once you pass a limit you set. Everything it records stays in your browser.
 
@@ -12,6 +12,8 @@ While you have `www.youtube.com` open, the extension checks whether a video is p
 - **Shorts IDs** from the most recent day you watched Shorts, so that rewatching one doesn't count it twice. They are replaced the next day you watch Shorts.
 
 It does not record which regular videos you watch, your searches, your YouTube or Google account, or anything on other websites.
+
+If you turn on the audio crackle setting, the extension adds distortion to YouTube's sound as it plays in your browser. The audio is not recorded or stored.
 
 ## How it's used
 Only to show you the overlay, the popup and its chart. The data is never sent to the developer or anyone else. It is not sold, shared, or used for advertising. The extension makes no network requests and has no analytics or account.

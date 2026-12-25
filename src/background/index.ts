@@ -2,7 +2,7 @@
 // two tabs playing at once still only count as one person watching (wall-clock time, not video time).
 
 import type { Message, TodayResponse } from '../shared/messages.ts';
-import { EMPTY_DAY, HISTORY_DAYS, getSettings, type DayStats, type StorageShape } from '../shared/storage.ts';
+import { EMPTY_DAY, HISTORY_DAYS, getSettings, migrateSettings, type DayStats, type StorageShape } from '../shared/storage.ts';
 import { dayKey } from '../shared/time.ts';
 
 /** Max time credited for one heartbeat, in case a tab was frozen and then reports a huge gap. */
@@ -65,14 +65,10 @@ chrome.runtime.onInstalled.addListener(({ reason }) => {
   if (reason === 'install') chrome.runtime.openOptionsPage();
 });
 
-// v0.2 lowered the color thresholds from 2x/3x to 1.5x/2x. Saved settings override defaults,
-// so move anyone still on the old defaults to the new ones (custom values are left alone).
-chrome.runtime.onInstalled.addListener(async ({ reason }) => {
-  if (reason !== 'update') return;
+chrome.runtime.onInstalled.addListener(async ({ reason, previousVersion }) => {
+  if (reason !== 'update' || !previousVersion) return;
   const { settings } = (await chrome.storage.local.get('settings')) as StorageShape;
-  if (settings?.orangeAt === 2 && settings?.redAt === 3) {
-    await chrome.storage.local.set({ settings: { ...settings, orangeAt: 1.5, redAt: 2 } });
-  }
+  if (settings) await chrome.storage.local.set({ settings: migrateSettings(settings, previousVersion) });
 });
 
 chrome.runtime.onMessage.addListener((msg: Message, _sender, sendResponse) => {
